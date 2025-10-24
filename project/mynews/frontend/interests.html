@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MyNews - Select Interests</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .interest-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .interest-item input {
+            margin-right: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>📰 MyNews</h1>
+    <h2>Select Your Interests</h2>
+    <p>Choose the topics you're interested in to get personalized news:</p>
+    
+    <div class="interest-item">
+        <input type="checkbox" id="tech" value="1">
+        <label for="tech">Technology</label>
+    </div>
+    <div class="interest-item">
+        <input type="checkbox" id="sports" value="2">
+        <label for="sports">Sports</label>
+    </div>
+    <div class="interest-item">
+        <input type="checkbox" id="business" value="3">
+        <label for="business">Business</label>
+    </div>
+    <div class="interest-item">
+        <input type="checkbox" id="health" value="4">
+        <label for="health">Health</label>
+    </div>
+    
+    <button onclick="saveInterests()">Continue to News</button>
+    
+    <script>
+        function saveInterests() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const interests = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            
+            if (interests.length === 0) {
+                alert('Please select at least one interest!');
+                return;
+            }
+            
+            const userId = localStorage.getItem('userId');
+            
+            // Call Java backend API
+            fetch('http://localhost:8080/interests', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({userId: parseInt(userId), interests: interests})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = 'news.html';
+                } else {
+                    alert('Error saving interests. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error saving interests. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>
